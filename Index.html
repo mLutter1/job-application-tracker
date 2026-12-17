@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_blank">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My job applications</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #141816; --card: #1e2421; --text: #e8ede9; --muted: #a0aca5; --line: #333c37;
+    --accent: #7fd1b0; --on-accent: #0d2219; --soft: #243a31;
+    --blue: #a9c9f5; --blue-bg: #20324b; --purple: #cdb8f3; --purple-bg: #33294a;
+    --green: #a1dcb3; --green-bg: #1f3b29; --red: #f2b0ab; --red-bg: #472523; --amber: #f2cd85; --amber-bg: #42331a;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 system-ui, "Segoe UI", sans-serif; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  main, header > div { max-width: 780px; margin: 0 auto; padding: 0 16px; }
+  header { background: var(--card); border-bottom: 1px solid var(--line); }
+  .top { display: flex; align-items: center; gap: 8px; padding: 14px 0 8px; flex-wrap: wrap; }
+  h1 { font-size: 20px; margin: 0; flex: 1; min-width: 160px; }
+  h2 { font-size: 22px; margin: 0; overflow-wrap: anywhere; }
+  h3 { font-size: 15px; margin: 24px 0 8px; }
+  .views { display: flex; gap: 20px; }
+  .views button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 0; color: var(--muted); }
+  .views button[aria-pressed=true] { border-color: var(--accent); color: var(--text); font-weight: 600; }
+
+  .btn { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; min-height: 42px;
+         text-decoration: none; color: var(--text); display: inline-flex; align-items: center; }
+  .btn:hover { border-color: var(--accent); }
+  .btn.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .btn.danger { color: var(--red); }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+  .groups { display: flex; gap: 8px; overflow-x: auto; padding: 16px 2px 10px; }
+  .groups button { flex: 1 0 auto; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; }
+  .groups b { display: block; font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .groups button[aria-pressed=true] { background: var(--soft); border-color: var(--accent); }
+  .hint { color: var(--muted); margin: 4px 0 12px; }
+  input, select, textarea { width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; min-height: 42px; }
+  textarea { min-height: 84px; resize: vertical; }
+  label { display: block; color: var(--muted); font-size: 14px; margin-top: 12px; }
+  label > * { margin-top: 4px; font-size: 16px; color: var(--text); }
+
+  .list { list-style: none; margin: 12px 0 40px; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .list li + li { border-top: 1px solid var(--line); }
+  .job { width: 100%; background: none; border: 0; padding: 13px 16px; text-align: left; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; }
+  .job:hover { background: var(--soft); }
+  .job:focus-visible { outline-offset: -3px; }
+  .job strong, .job span { min-width: 0; overflow-wrap: anywhere; }
+  .job .sub { color: var(--muted); font-size: 14px; }
+  .job .when { color: var(--muted); font-size: 14px; text-align: right; }
+  .pill { justify-self: end; align-self: start; font-size: 13px; font-weight: 600; border-radius: 99px; padding: 2px 10px; white-space: nowrap; background: var(--line); }
+  .pill[data-s=Interview] { background: var(--blue-bg); color: var(--blue); }
+  .pill[data-s="Test task"] { background: var(--purple-bg); color: var(--purple); }
+  .pill[data-s=Offer] { background: var(--green-bg); color: var(--green); }
+  .pill[data-s=Rejected] { background: var(--red-bg); color: var(--red); }
+  .note { background: var(--amber-bg); color: var(--amber); border-radius: 8px; padding: 10px 12px; margin: 12px 0; }
+  .empty { padding: 28px 16px; text-align: center; color: var(--muted); }
+
+  dialog { border: 0; padding: 0; margin: 0 0 0 auto; width: min(520px, 100vw); max-width: none; height: 100vh; height: 100dvh; max-height: none; background: var(--bg); color: var(--text); }
+  dialog::backdrop { background: rgba(0, 0, 0, .45); }
+  .panel { padding: 16px 20px 40px; }
+  .panel-top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .mail { border-left: 3px solid var(--line); padding: 2px 0 2px 12px; margin: 12px 0; overflow-wrap: anywhere; }
+  .mail.mine { border-color: var(--accent); }
+  .mail p { margin: 2px 0; font-size: 15px; }
+  .mail .meta { color: var(--muted); font-size: 14px; }
+
+  .entry { padding: 14px 16px; }
+  .entry-top { display: flex; justify-content: space-between; gap: 12px; }
+  .entry blockquote { margin: 8px 0 0; padding: 10px 12px; background: var(--bg); border-radius: 8px; overflow-wrap: anywhere; }
+  .copy { border: 1px solid var(--line); background: var(--bg); border-radius: 8px; padding: 5px 10px; font-size: 14px; min-height: 34px; }
+  #toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 8px; max-width: calc(100vw - 32px); z-index: 9; }
+</style>
+</head>
+<body>
+<header><div>
+  <div class="top">
+    <h1>My job applications</h1>
+    <button class="btn" id="add">Add job</button>
+    <button class="btn main" id="refresh">Check email</button>
+  </div>
+  <nav class="views">
+    <button data-view="jobs" aria-pressed="true">Jobs</button>
+    <button data-view="diary" aria-pressed="false">Töötukassa diary <span id="diary-count"></span></button>
+  </nav>
+</div></header>
+
+<main>
+  <p class="empty" id="loading">Loading your jobs…</p>
+  <section id="jobs" hidden>
+    <div class="groups" id="groups"></div>
+    <p class="hint" id="hint"></p>
+    <input type="search" id="search" placeholder="Search all jobs by company or role" aria-label="Search all jobs">
+    <ul class="list" id="list"></ul>
+  </section>
+  <section id="diary" hidden>
+    <h3>What to write in your tööotsimispäevik</h3>
+    <p class="hint">Copy each entry into e-Töötukassa, then press “It’s in my diary”. If the status changes later, the job comes back here.
+      Read the text before you copy it, because the tracker can misread emails.</p>
+    <a class="btn" href="https://www.tootukassa.ee/iseteenindus/eraisikule">Open e-Töötukassa</a>
+    <label>Show applications and changes since <input type="date" id="diary-from"></label>
+    <ul class="list" id="entries"></ul>
+    <button class="btn" id="mark-all" style="margin:-24px 0 40px">Mark everything shown as already in my diary</button>
+  </section>
+</main>
+
+<dialog id="detail" aria-labelledby="detail-title"><div class="panel" id="panel"></div></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script>
+'use strict';
+const GROUPS = {
+  you: ['Your turn', 'Someone is waiting for you: an interview, a test task, an offer or a question.'],
+  waiting: ['Waiting for them', 'You have done your part. No need to do anything yet.'],
+  follow: ['Follow up', 'No news for over two weeks. A short, friendly email could help.'],
+  quiet: ['Gone quiet', 'No news for over two months. Close the ones you have given up on.'],
+  closed: ['Closed', 'Rejected, or withdrawn by you.']
+};
+// What each status means in the Töötukassa diary.
+const DIARY = {
+  'Applied': 'Kandideerisin, ootan vastust.',
+  'Test task': 'Sain proovitöö, kandideerimine jätkub.',
+  'Interview': 'Pääsesin järgmisse vooru, mind kutsuti töövestlusele.',
+  'Offer': 'Sain tööpakkumise.',
+  'Rejected': 'Sain eitava vastuse.',
+  'Withdrawn': 'Loobusin kandideerimisest.'
+};
+const $ = id => document.getElementById(id);
+const state = { jobs: [], statuses: [], group: '', view: 'jobs', diaryFrom: '' };
+
+/** Builds an element. Text from emails is always added as plain text, never as HTML. */
+function el(tag, props, ...children) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === 'class') node.className = v;
+    else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
+    else if (k in node) node[k] = v;
+    else node.setAttribute(k, v);
+  }
+  node.append(...children.filter(c => c !== null && c !== undefined && c !== false));
+  return node;
+}
+function server(name, ...args) {
+  return new Promise((resolve, reject) => {
+    google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[name](...args);
+  });
+}
+let toastTimer;
+function toast(text) {
+  const t = $('toast');
+  const host = $('detail').open ? $('detail') : document.body; // stay visible above an open job
+  host.append(t);
+  t.textContent = text;
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 5000);
+}
+/** Runs a save while the button is disabled, and says so if it fails. */
+async function busy(button, work) {
+  button.disabled = true;
+  try { return await work(); }
+  catch (e) { toast('That did not work: ' + (e.message || e)); }
+  finally { button.disabled = false; }
+}
+const estonian = day => day ? day.split('-').reverse().join('.') : '';
+const nice = day => day ? new Date(day + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'unknown date';
+const ago = n => n === 0 ? 'today' : n === 1 ? 'yesterday' : n + ' days ago';
+const name = job => job.company || (job.role ? 'Company not named' : 'Unknown company');
+const pill = status => el('span', { class: 'pill', 'data-s': status }, status);
+function put(job) {
+  const i = state.jobs.findIndex(j => j.id === job.id);
+  if (i === -1) state.jobs.push(job); else state.jobs[i] = job;
+}
+
+// ---------- Jobs ----------
+function render() {
+  $('loading').hidden = true;
+  $('jobs').hidden = state.view !== 'jobs';
+  $('diary').hidden = state.view !== 'diary';
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === state.view));
+  renderJobs();
+  renderDiary();
+}
+function renderJobs() {
+  const search = $('search').value.trim().toLowerCase();
+  $('groups').replaceChildren(...Object.entries(GROUPS).map(([key, [title]]) => el('button', {
+    'aria-pressed': !search && key === state.group,
+    onclick: () => { state.group = key; $('search').value = ''; renderJobs(); }
+  }, el('b', {}, String(state.jobs.filter(j => j.group === key).length)), title)));
+  $('hint').textContent = search ? 'Searching in all jobs.' : GROUPS[state.group][1];
+  const shown = state.jobs
+    .filter(j => search ? (j.company + ' ' + j.role).toLowerCase().includes(search) : j.group === state.group)
+    .sort((a, b) => a.days - b.days);
+  $('list').replaceChildren(...(shown.length ? shown.map(j => el('li', {}, el('button', { class: 'job', onclick: () => openJob(j.id) },
+    el('strong', {}, name(j)), pill(j.status),
+    el('span', { class: 'sub' }, (j.role || 'Role not known') + (j.check ? ' · please check' : '')),
+    el('span', { class: 'when' }, ago(j.days))
+  ))) : [el('li', { class: 'empty' }, search ? 'No jobs match that search.' : state.group === 'you' ? 'Nothing to answer right now.' : 'No jobs here.')]));
+}
+
+function openJob(id) {
+  const job = state.jobs.find(j => j.id === id);
+  const f = {
+    status: el('select', {}, ...state.statuses.map(s => el('option', { value: s, selected: s === job.status }, s))),
+    company: el('input', { value: job.company }),
+    role: el('input', { value: job.role }),
+    applied: el('input', { type: 'date', value: job.applied }),
+    notes: el('textarea', { value: job.notes, placeholder: 'Contact person, salary, what you talked about…' })
+  };
+  const save = (button, changes, message) => busy(button, async () => {
+    put(await server('saveJob', id, changes));
+    render();
+    toast(message);
+    return true;
+  });
+  const edits = () => {
+    const out = {};
+    for (const k in f) if (f[k].value !== job[k]) out[k] = f[k].value;
+    return out;
+  };
+  const mails = el('div', {}, el('p', { class: 'hint' }, 'Loading emails…'));
+  const close = () => { if (!Object.keys(edits()).length || confirm('Close without saving your changes?')) $('detail').close(); };
+  const turn = job.group === 'you' ? 'them' : 'you';
+
+  $('panel').replaceChildren(el('div', {},
+    el('div', { class: 'panel-top' },
+      el('div', {}, el('h2', { id: 'detail-title' }, name(job)), el('p', { class: 'hint' }, job.role || 'Role not known')),
+      el('button', { class: 'btn', onclick: close }, 'Close')),
+    pill(job.status), ' ', GROUPS[job.group][0] + ' · last activity ' + ago(job.days),
+    job.check && el('div', { class: 'note' }, 'The tracker wasn’t sure about this one. Open the email, fix anything that’s wrong, then confirm. ',
+      el('div', { class: 'actions' }, el('button', { class: 'btn', onclick: async e => {
+        if (await save(e.target, { ...edits(), checked: true }, 'Confirmed.')) openJob(id);
+      } }, 'Details are right'))),
+    el('div', { class: 'actions' },
+      /^https:\/\/mail\.google\.com\//.test(job.link) && el('a', { class: 'btn main', href: job.link }, 'Open in Gmail'),
+      job.group !== 'closed' && el('button', { class: 'btn', onclick: async e => {
+        if (await save(e.target, { ...edits(), turn }, turn === 'them' ? 'Moved to “Waiting for them”.' : 'Moved to “Your turn”.')) $('detail').close();
+      } }, turn === 'them' ? 'I’ve answered' : 'I need to do something')),
+    el('label', {}, 'Status', f.status),
+    el('div', { class: 'two' }, el('label', {}, 'Company', f.company), el('label', {}, 'Applied on', f.applied)),
+    !job.company && el('p', { class: 'hint' }, 'The email doesn’t name the company. Type it above if you know it.'),
+    el('label', {}, 'Role', f.role),
+    el('label', {}, 'Notes', f.notes),
+    el('div', { class: 'actions' },
+      el('button', { class: 'btn main', onclick: async e => {
+        if (await save(e.target, edits(), 'Saved.')) $('detail').close();
+      } }, 'Save changes')),
+    el('h3', {}, 'Emails'), mails,
+    el('div', { class: 'actions' }, el('button', { class: 'btn danger', onclick: e => {
+      if (!confirm('Remove ' + name(job) + ' from the tracker and the sheet? Your emails stay in Gmail.')) return;
+      busy(e.target, async () => {
+        await server('deleteJob', id);
+        state.jobs = state.jobs.filter(j => j.id !== id);
+        $('detail').close(); render(); toast('Removed.');
+      });
+    } }, 'Not a job application: remove'))
+  ));
+  $('detail').oncancel = e => { e.preventDefault(); close(); };
+  if (!$('detail').open) $('detail').showModal();
+  $('detail').scrollTop = 0;
+  server('getEmails', id).then(list => mails.replaceChildren(...(list.length ? list.map(m =>
+    el('div', { class: 'mail' + (m.mine ? ' mine' : '') },
+      el('p', { class: 'meta' }, nice(m.date) + ' · ' + (m.mine ? 'You' : m.from)),
+      el('p', {}, el('strong', {}, m.subject)), el('p', {}, m.text))
+  ) : [el('p', { class: 'hint' }, 'No emails found for this job.')])))
+    .catch(e => mails.replaceChildren(el('p', { class: 'hint' }, 'Could not load the emails: ' + (e.message || e))));
+}
+
+function openAdd() {
+  const company = el('input', { required: true });
+  const role = el('input', {});
+  const applied = el('input', { type: 'date', value: today() });
+  const button = el('button', { class: 'btn main' }, 'Add job');
+  $('panel').replaceChildren(
+    el('div', { class: 'panel-top' }, el('h2', { id: 'detail-title' }, 'Add a job'),
+      el('button', { class: 'btn', onclick: () => $('detail').close() }, 'Close')),
+    el('p', { class: 'hint' }, 'For jobs you applied to on a website, by phone or in person.'),
+    el('form', { onsubmit: e => {
+      e.preventDefault();
+      busy(button, async () => {
+        const job = await server('addJob', { company: company.value, role: role.value, applied: applied.value });
+        put(job); state.group = job.group; $('detail').close(); render(); toast('Added.');
+      });
+    } }, el('label', {}, 'Company', company), el('label', {}, 'Role', role), el('label', {}, 'Applied on', applied),
+      el('div', { class: 'actions' }, button)));
+  $('detail').oncancel = null;
+  $('detail').showModal();
+  company.focus();
+}
+function today() {
+  const d = new Date();
+  return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+}
+
+// ---------- Töötukassa diary ----------
+function diaryJobs() {
+  return state.jobs
+    .filter(j => j.diary !== j.status && (j.since || j.applied) >= state.diaryFrom)
+    .sort((a, b) => a.since < b.since ? 1 : -1);
+}
+function diaryText(j) {
+  const what = (j.company || '[ettevõte]') + (j.role ? ', ' + j.role : '');
+  const result = DIARY[j.status] || j.status;
+  if (j.status === 'Applied') return estonian(j.applied || j.since) + ' – ' + what + '. ' + result;
+  return estonian(j.since) + ' – ' + what + (j.applied ? ' (kandideerisin ' + estonian(j.applied) + ')' : '') + '. ' + result;
+}
+async function copy(text) {
+  // Google shows this page inside a frame, where the modern clipboard can be blocked.
+  const box = el('textarea', { value: text, style: 'position:fixed;top:0;opacity:0' });
+  document.body.append(box);
+  box.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { /* try the other way */ }
+  box.remove();
+  if (!ok) { try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { /* tell the user below */ } }
+  toast(ok ? 'Copied: ' + text : 'Your browser blocked copying. Select the text and press Ctrl+C.');
+}
+function renderDiary() {
+  const jobs = diaryJobs();
+  $('diary-count').textContent = jobs.length ? '(' + jobs.length + ')' : '';
+  $('diary-from').value = state.diaryFrom;
+  $('mark-all').hidden = !jobs.length;
+  const copyButton = (title, text) => text && el('button', { class: 'copy', onclick: () => copy(text) }, title);
+  $('entries').replaceChildren(...(jobs.length ? jobs.map(j => el('li', { class: 'entry' },
+    el('div', { class: 'entry-top' }, el('strong', {}, j.diary ? 'Update: ' + name(j) : 'New: ' + name(j)), pill(j.status)),
+    j.diary && el('div', { class: 'hint' }, 'Your diary says: ' + j.diary),
+    j.check && el('div', { class: 'note' }, 'The tracker wasn’t sure about this job. Check it before you copy.'),
+    !j.applied && el('div', { class: 'hint' }, 'The date you applied is missing. Add it under “Check details” if you need it.'),
+    el('blockquote', {}, diaryText(j)),
+    el('div', { class: 'actions' },
+      copyButton('Copy text', diaryText(j)), copyButton('Copy company', j.company), copyButton('Copy role', j.role),
+      copyButton('Copy date', estonian(j.status === 'Applied' ? j.applied || j.since : j.since)),
+      el('button', { class: 'copy', onclick: () => openJob(j.id) }, 'Check details')),
+    el('div', { class: 'actions' }, el('button', { class: 'btn', onclick: e => mark([j], e.target) }, 'It’s in my diary'))
+  )) : [el('li', { class: 'empty' }, 'Your diary is up to date for this period.')]));
+}
+function mark(jobs, button) {
+  return busy(button, async () => {
+    (await server('markDiary', jobs.map(j => ({ id: j.id, status: j.status })))).forEach(put);
+    renderDiary();
+    toast(jobs.length === 1 ? name(jobs[0]) + ' is marked as in your diary.' : jobs.length + ' jobs marked.');
+  });
+}
+
+// ---------- Start ----------
+function load(data) {
+  state.jobs = data.jobs;
+  state.statuses = data.statuses;
+  state.diaryFrom = data.diaryFrom;
+  if (!state.group) state.group = Object.keys(GROUPS).find(g => data.jobs.some(j => j.group === g)) || 'you';
+  render();
+}
+document.querySelectorAll('[data-view]').forEach(b => { b.onclick = () => { state.view = b.dataset.view; render(); }; });
+$('search').oninput = renderJobs;
+$('add').onclick = openAdd;
+$('refresh').onclick = e => {
+  e.target.textContent = 'Checking…';
+  busy(e.target, async () => { const data = await server('refreshNow'); load(data); toast(data.message); })
+    .finally(() => { e.target.textContent = 'Check email'; });
+};
+$('diary-from').onchange = e => {
+  if (!e.target.value) return;
+  state.diaryFrom = e.target.value;
+  renderDiary();
+  server('setDiaryFrom', state.diaryFrom).catch(err => toast('Could not save the date: ' + (err.message || err)));
+};
+$('mark-all').onclick = e => {
+  const jobs = diaryJobs();
+  if (confirm('Mark ' + jobs.length + ' jobs as already in your Töötukassa diary?')) mark(jobs, e.target);
+};
+server('getJobs').then(load).catch(e => { $('loading').textContent = 'Could not load your jobs: ' + (e.message || e); });
+</script>
+</body>
+</html>
